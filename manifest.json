@@ -1,0 +1,11 @@
+{
+  "name": "Calibrar emociones · AulaVision PRO",
+  "short_name": "Calibrar",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#3b6cf8",
+  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

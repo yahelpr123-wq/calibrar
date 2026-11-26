@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b6cf8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Calibrar emociones · AulaVision PRO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+  /* Tema claro de AulaVision PRO, pensado para el teléfono */
+  :root { --ink:#0f1117; --surface:#f7f8fc; --surface-2:#ffffff; --surface-3:#eef0f7; --border:#dde1ef; --border-2:#c8cde0;
+          --accent:#3b6cf8; --accent-light:#e8effe; --accent-dark:#1a45d4; --green:#22c55e; --green-light:#dcfce7; --ok:#15803d;
+          --orange-light:#fef3c7; --warn:#b45309; --red-light:#fee2e2; --bad:#b91c1c; --text:#1e2433; --text-2:#4b5563; --text-3:#9ca3af;
+          --radius:10px; --radius-lg:16px; --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 12px rgba(0,0,0,.04); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--surface); color:var(--text); font:16px/1.5 'DM Sans',system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 16px; padding-top:max(12px, env(safe-area-inset-top)); background:var(--surface-2); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:5; }
+  .logo { width:34px; height:34px; border-radius:9px; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .marca { font-weight:700; color:var(--ink); line-height:1.15; flex:1; } .marca small { display:block; font:400 10px 'DM Mono',monospace; color:var(--text-3); letter-spacing:.08em; }
+  .contador { font-size:13px; font-weight:600; color:var(--accent-dark); background:var(--accent-light); border-radius:99px; padding:4px 10px; border:0; width:auto; }
+  main { padding:16px; max-width:560px; margin:0 auto; padding-bottom:max(16px, env(safe-area-inset-bottom)); }
+  .tarjeta { background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px; box-shadow:var(--shadow); margin-bottom:14px; }
+  h1 { font-size:20px; margin:0 0 8px; color:var(--ink); } p { margin:6px 0; color:var(--text-2); }
+  label { display:block; margin:10px 0 4px; font-weight:600; font-size:14px; }
+  input[type=text], select { width:100%; font:inherit; padding:11px 12px; border:1px solid var(--border-2); border-radius:var(--radius); background:var(--surface-2); color:var(--text); }
+  .casilla { display:flex; gap:10px; align-items:flex-start; padding:12px; border-radius:var(--radius); background:var(--accent-light); margin:12px 0; font-weight:600; }
+  .casilla input { width:22px; height:22px; accent-color:var(--accent); flex-shrink:0; margin-top:2px; }
+  .fila { display:flex; gap:10px; } .fila > div { flex:1; }
+  button { font:inherit; font-weight:600; border:0; border-radius:var(--radius); padding:13px 16px; cursor:pointer; width:100%; }
+  .primario { background:var(--accent); color:#fff; } .primario:disabled { opacity:.45; }
+  .secundario { background:var(--surface-2); color:var(--text); border:1px solid var(--border-2); }
+  .peligro { background:var(--surface-2); color:var(--bad); border:1px solid #fca5a5; }
+  .video { position:relative; border-radius:var(--radius-lg); overflow:hidden; background:var(--surface-3); aspect-ratio:3/4; max-height:52vh; margin:0 auto 10px; }
+  video { width:100%; height:100%; object-fit:cover; display:block; }
+  video.espejo { transform:scaleX(-1); }
+  .estado { position:absolute; left:10px; right:10px; bottom:10px; padding:8px 12px; border-radius:var(--radius); font-weight:700; text-align:center; background:rgba(255,255,255,.92); color:var(--text); }
+  .estado.ok { color:var(--ok); } .estado.mal { color:var(--bad); }
+  .cuenta { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:84px; font-weight:800; color:#fff; text-shadow:0 2px 12px rgba(0,0,0,.6); pointer-events:none; }
+  .gesto { text-align:center; margin-bottom:10px; } .gesto .emoji { font-size:52px; line-height:1; } .gesto h2 { font-size:28px; margin:4px 0; color:var(--ink); }
+  .gesto p { font-size:18px; color:var(--text); }
+  .puntos { display:flex; justify-content:center; gap:8px; margin:6px 0 12px; } .puntos i { width:12px; height:12px; border-radius:50%; background:var(--border-2); }
+  .puntos i.hecho { background:var(--green); } .puntos i.actual { background:var(--accent); }
+  .aviso { padding:10px 12px; border-radius:var(--radius); margin:10px 0; font-weight:600; }
+  .aviso.ok { background:var(--green-light); color:var(--ok); } .aviso.mal { background:var(--red-light); color:var(--bad); } .aviso.info { background:var(--orange-light); color:var(--warn); }
+  .controles { display:flex; gap:10px; margin-top:8px; } .controles button { flex:1; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td,th { padding:8px; border-bottom:1px solid var(--border); text-align:left; }
+  .persona { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); margin-bottom:8px; font-size:14px; }
+  .persona span { flex:1; color:var(--text-2); } .persona b { color:var(--text); display:block; }
+  .persona button { width:auto; padding:6px 12px; font-size:13px; }
+  .vacio { color:var(--text-3); text-align:center; padding:14px; }
+  .oculto { display:none !important; }
+  .chico { font-size:13px; color:var(--text-3); }
+</style>
+</head>
+<body>
+<header><div class="logo">👁️</div><div class="marca">AulaVision PRO<small>CALIBRAR EMOCIONES</small></div>
+  <button class="contador" id="b-guardadas" title="Personas guardadas en este teléfono">0 guardadas</button></header>
+<main>
+  <!-- a) Consentimiento -->
+  <section id="p-consentimiento" class="tarjeta">
+    <h1>Ayúdanos a reconocer emociones</h1>
+    <p>Vas a hacer 6 gestos frente a la cámara del teléfono. <b>No se guardan fotos ni video</b>: el teléfono calcula
+       solo <b>medidas numéricas de la cara</b> (la forma de boca, cejas y ojos). Esos números se guardan
+       <b>solo en este teléfono</b> hasta que quien organiza la calibración los exporte para mejorar la detección de
+       emociones del salón.</p>
+    <p>El video solo lo ves tú en esta pantalla y no se graba ni sale del teléfono. Puedes pedir que se borren tus datos cuando quieras.</p>
+    <label class="casilla"><input type="checkbox" id="acepto"> Acepto que se guarden estas medidas numéricas.</label>
+    <label for="alias">Alias (opcional, sin tu nombre real)</label>
+    <input type="text" id="alias" maxlength="40" placeholder="Persona NN" autocomplete="off">
+    <div class="fila">
+      <div><label for="edad">Edad (opcional)</label>
+        <select id="edad"><option value="">Prefiero no decir</option><option>menos de 18</option><option>18-25</option>
+          <option>26-40</option><option>41-60</option><option>más de 60</option></select></div>
+    </div>
+    <div class="fila">
+      <div><label for="lentes">¿Usas lentes?</label><select id="lentes"><option value="">No digo</option><option value="si">Sí</option><option value="no">No</option></select></div>
+      <div><label for="barba">¿Tienes barba?</label><select id="barba"><option value="">No digo</option><option value="si">Sí</option><option value="no">No</option></select></div>
+    </div>
+    <p class="chico">Estos datos opcionales ayudan a ver si la detección falla más con algún tipo de rostro.</p>
+    <button class="primario" id="b-empezar" disabled>Empezar</button>
+  </section>
+
+  <!-- b) Gestos -->
+  <section id="p-gestos" class="oculto">
+    <div class="tarjeta">
+      <div class="puntos" id="puntos"></div>
+      <div class="gesto"><div class="emoji" id="g-emoji"></div><h2 id="g-nombre"></h2><p id="g-instr"></p></div>
+      <div class="video"><video id="video" playsinline muted autoplay></video><div class="cuenta oculto" id="cuenta"></div>
+        <div class="estado" id="estado">Abriendo la cámara…</div></div>
+      <div class="aviso oculto" id="g-aviso"></div>
+      <div class="controles">
+        <select id="camara" aria-label="Cámara"><option value="user">Cámara frontal</option><option value="environment">Cámara trasera</option></select>
+      </div>
+      <div class="controles"><button class="primario" id="b-grabar" disabled>Grabar gesto</button></div>
+      <div class="controles"><button class="secundario" id="b-atras">← Gesto anterior</button><button class="secundario oculto" id="b-sig">Siguiente →</button></div>
+      <div class="controles"><button class="secundario" id="b-cancelar">Cancelar</button></div>
+    </div>
+  </section>
+
+  <!-- c) Resumen -->
+  <section id="p-resumen" class="tarjeta oculto">
+    <h1>Listo: 6 gestos</h1>
+    <p>Se guardarán en este teléfono <b>solo números</b> (ninguna imagen):</p>
+    <table><thead><tr><th>Gesto</th><th>Cuadros</th><th>Valor principal</th></tr></thead><tbody id="r-tabla"></tbody></table>
+    <div class="aviso oculto" id="r-aviso"></div>
+    <div class="controles"><button class="secundario" id="b-repetir">Repetir gestos</button><button class="primario" id="b-guardar">Guardar</button></div>
+  </section>
+
+  <!-- d) Guardado -->
+  <section id="p-fin" class="tarjeta oculto">
+    <h1>✅ ¡Gracias!</h1>
+    <p id="f-texto"></p>
+    <button class="primario" id="b-siguiente">Siguiente persona</button>
+  </section>
+
+  <!-- e) Personas guardadas en el teléfono + Exportar -->
+  <section id="p-guardadas" class="tarjeta">
+    <h1>Guardadas en este teléfono</h1>
+    <div id="lista"></div>
+    <div class="controles"><button class="primario" id="b-exportar">Exportar y compartir</button></div>
+    <p class="chico">Genera un archivo con solo números para importarlo en AulaVision (cuadro 📱 Calibrar → Importar archivo).
+       Se puede mandar por WhatsApp desde el menú de compartir.</p>
+    <div class="aviso oculto" id="e-aviso"></div>
+    <div id="e-borrar" class="oculto">
+      <p><b>¿Ya llegó el archivo?</b> Puedes borrar los datos de este teléfono.</p>
+      <div class="controles"><button class="secundario" id="b-conservar">Conservar</button><button class="peligro" id="b-borrar-todo">Borrar del teléfono</button></div>
+    </div>
+  </section>
+  <p class="chico" id="motor"></p>
+  <p class="chico" id="sinconexion"></p>
+</main>
+
+<script type="module">
+// Versión independiente de /calibrar: no usa servidor ni sesión. FaceLandmarker corre en el teléfono con las copias
+// locales de vendor/ (y el service worker las guarda para usarlas sin internet). Por gesto se graban ~1.5 s y se
+// promedian los blendshapes y las 5 medidas de §6.5 (en píxeles), solo con cuadros de exactamente un rostro bien
+// visible. Cada persona se guarda en IndexedDB de este teléfono; "Exportar" arma un JSON con el mismo formato que
+// acepta /api/aula/calibracion (una entrada por persona) y lo comparte con el menú del teléfono.
+const GESTOS = [
+  { id: 'neutral', emoji: '😐', nombre: 'Neutral', instr: 'Relaja tu rostro completamente y mira a la cámara.' },
+  { id: 'feliz', emoji: '😀', nombre: 'Feliz', instr: 'Sonríe abiertamente mirando a la cámara.' },
+  { id: 'triste', emoji: '😔', nombre: 'Triste', instr: 'Baja las comisuras de los labios, como cuando algo te da pena.' },
+  { id: 'preocupado', emoji: '😟', nombre: 'Preocupado', instr: 'Frunce el ceño: junta las cejas hacia el centro.' },
+  { id: 'sorprendido', emoji: '😲', nombre: 'Sorprendido', instr: 'Levanta las cejas al máximo y abre los ojos.' },
+  { id: 'aburrido', emoji: '🥱', nombre: 'Aburrido', instr: 'Bosteza: abre la boca como si bostezaras.' },
+];
+const GRABAR_MS = 1500, MIN_CUADROS = 8, MIN_VALIDOS = 0.6, MIN_ANCHO_ROSTRO = 0.18;
+const PRINCIPAL = { neutral: null, feliz: ['mouthSmileLeft', 'mouthSmileRight'], triste: ['mouthFrownLeft', 'mouthPucker'],
+  preocupado: ['browDownLeft', 'browDownRight'], sorprendido: ['browInnerUp'], aburrido: ['jawOpen'] };
+const MEDIDAS = ['aperturaBoca', 'anchoBoca', 'alturaComisuras', 'distanciaCejas', 'elevacionCejas'];
+const VENDOR = new URL('vendor/tasks-vision/', location.href).href;
+const $ = id => document.getElementById(id);
+const video = $('video');
+let lm = null, stream = null, paso = 0, gestos = {}, grabando = null, ultimo = { n: 0, ok: false, msg: '' }, tUltimo = 0;
+
+// ── Service worker: la página y la IA quedan guardadas para usarse sin internet ──
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
+    .then(() => { $('sinconexion').textContent = 'Lista para usarse sin internet en este teléfono.'; }).catch(() => {});
+}
+
+// ── IndexedDB (solo en este teléfono) ──
+const BD = {
+  _db: null,
+  abrir() {
+    if (this._db) return Promise.resolve(this._db);
+    return new Promise((ok, mal) => {
+      const r = indexedDB.open('aulavision-calibrar', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('personas', { keyPath: 'id', autoIncrement: true });
+      r.onsuccess = () => { this._db = r.result; ok(r.result); };
+      r.onerror = () => mal(r.error);
+    });
+  },
+  async op(modo, fn) {
+    const db = await this.abrir();
+    return new Promise((ok, mal) => {
+      const tx = db.transaction('personas', modo), st = tx.objectStore('personas'); let res;
+      const q = fn(st); if (q) q.onsuccess = () => { res = q.result; };
+      tx.oncomplete = () => ok(res); tx.onerror = () => mal(tx.error); tx.onabort = () => mal(tx.error);
+    });
+  },
+  todas() { return this.op('readonly', st => st.getAll()); },
+  agregar(p) { return this.op('readwrite', st => st.add(p)); },
+  borrar(id) { return this.op('readwrite', st => st.delete(id)); },
+  vaciar() { return this.op('readwrite', st => st.clear()); },
+};
+
+// ── IA local ──
+async function iniciarIA() {
+  const vision = await import(VENDOR + 'vision_bundle.mjs');
+  const fileset = await vision.FilesetResolver.forVisionTasks(VENDOR + 'wasm');
+  const op = d => ({ baseOptions: { modelAssetPath: VENDOR + 'face_landmarker.task', delegate: d },
+    runningMode: 'VIDEO', numFaces: 2, minFaceDetectionConfidence: 0.5, minFacePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+    outputFaceBlendshapes: true });
+  try { lm = await vision.FaceLandmarker.createFromOptions(fileset, op('GPU')); $('motor').textContent = 'IA en el teléfono (GPU)'; }
+  catch (e) { lm = await vision.FaceLandmarker.createFromOptions(fileset, op('CPU')); $('motor').textContent = 'IA en el teléfono (CPU)'; }
+}
+
+// §6.5 en píxeles reales del cuadro
+function medidas(p, w, h) {
+  const P = i => ({ x: p[i].x * w, y: p[i].y * h });
+  const d = (a, b) => Math.hypot(P(a).x - P(b).x, P(a).y - P(b).y);
+  const alto = d(10, 152);
+  return { aperturaBoca: d(13, 14) / alto, anchoBoca: d(61, 291) / alto,
+    alturaComisuras: ((P(61).y + P(291).y) / 2 - (P(13).y + P(14).y) / 2) / alto,
+    distanciaCejas: d(107, 336) / alto, elevacionCejas: (d(159, 105) + d(386, 335)) / (2 * alto) };
+}
+
+function analizar(ahora) {
+  if (!lm || !stream || video.readyState < 2) return;
+  const r = lm.detectForVideo(video, ahora);
+  const caras = r.faceLandmarks || [];
+  let ok = false, msg;
+  if (!caras.length) msg = 'No veo ningún rostro';
+  else if (caras.length > 1) msg = 'Hay más de un rostro: solo una persona';
+  else {
+    const xs = caras[0].map(q => q.x), ys = caras[0].map(q => q.y);
+    const ancho = Math.max(...xs) - Math.min(...xs);
+    const dentro = Math.min(...xs) > 0.02 && Math.max(...xs) < 0.98 && Math.min(...ys) > 0.02 && Math.max(...ys) < 0.98;
+    if (ancho < MIN_ANCHO_ROSTRO) msg = 'Acércate un poco';
+    else if (!dentro) msg = 'Centra tu cara en la pantalla';
+    else { ok = true; msg = '✓ Rostro bien visible'; }
+  }
+  ultimo = { n: caras.length, ok, msg };
+  if (grabando) {
+    grabando.total++;
+    if (ok) {
+      const bs = {}; (r.faceBlendshapes[0].categories || []).forEach(c => { bs[c.categoryName] = c.score; });
+      grabando.bs.push(bs); grabando.med.push(medidas(caras[0], video.videoWidth, video.videoHeight));
+    }
+  }
+  const e = $('estado'); e.textContent = grabando ? '⏺ Grabando… mantén el gesto' : msg; e.className = 'estado ' + (grabando || ok ? 'ok' : 'mal');
+  $('b-grabar').disabled = !ok || !!grabando;
+}
+
+function bucle(t) {
+  if (t - tUltimo > 60) { tUltimo = t; try { analizar(performance.now()); } catch (e) { console.warn(e); } }
+  requestAnimationFrame(bucle);
+}
+
+// ── Cámara (el video se muestra solo en este teléfono; no se graba ni se envía) ──
+async function abrirCamara() {
+  apagarCamara();
+  const facing = $('camara').value;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    video.srcObject = stream; video.classList.toggle('espejo', facing === 'user');
+    await video.play().catch(() => {});
+    if (!lm) { $('estado').textContent = 'Cargando la IA… (la primera vez tarda un poco)'; $('estado').className = 'estado'; }
+  } catch (e) {
+    $('estado').textContent = window.isSecureContext ? 'No se pudo abrir la cámara: revisa el permiso del navegador' : 'La cámara necesita abrir la página con https://';
+    $('estado').className = 'estado mal';
+  }
+}
+function apagarCamara() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  video.srcObject = null;
+}
+
+// ── Pantallas ──
+function mostrar(id) {
+  ['p-consentimiento', 'p-gestos', 'p-resumen', 'p-fin'].forEach(s => $(s).classList.toggle('oculto', s !== id));
+  $('p-guardadas').classList.toggle('oculto', id === 'p-gestos' || id === 'p-resumen');
+  window.scrollTo(0, 0);
+}
+function aviso(id, texto, tipo) { const a = $(id); a.textContent = texto || ''; a.className = 'aviso ' + (tipo || 'info') + (texto ? '' : ' oculto'); }
+
+function pintarGesto() {
+  const g = GESTOS[paso];
+  $('g-emoji').textContent = g.emoji; $('g-nombre').textContent = g.nombre; $('g-instr').textContent = g.instr;
+  $('puntos').innerHTML = GESTOS.map((x, i) => `<i class="${gestos[x.id] ? 'hecho' : i === paso ? 'actual' : ''}"></i>`).join('');
+  $('b-atras').disabled = paso === 0;
+  $('b-sig').classList.toggle('oculto', !gestos[g.id]);
+  $('b-grabar').textContent = gestos[g.id] ? 'Grabar otra vez' : 'Grabar gesto';
+  aviso('g-aviso', gestos[g.id] ? `✓ ${g.nombre} grabado (${gestos[g.id].cuadros} cuadros)` : '', 'ok');
+}
+
+const promedio = (lista, claves) => Object.fromEntries(claves.map(k => [k, lista.reduce((s, x) => s + (x[k] || 0), 0) / lista.length]));
+const r4 = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * 1e6) / 1e6]));
+
+async function grabarGesto() {
+  const g = GESTOS[paso];
+  $('b-grabar').disabled = true;
+  for (const n of [3, 2, 1]) { $('cuenta').textContent = n; $('cuenta').classList.remove('oculto'); await new Promise(r => setTimeout(r, 700)); }
+  $('cuenta').classList.add('oculto');
+  grabando = { bs: [], med: [], total: 0 };
+  await new Promise(r => setTimeout(r, GRABAR_MS));
+  const gr = grabando; grabando = null;
+  if (gr.bs.length < MIN_CUADROS || gr.bs.length / Math.max(1, gr.total) < MIN_VALIDOS) {
+    aviso('g-aviso', `Repite el gesto: no se vio un solo rostro bien visible todo el tiempo (${gr.bs.length} de ${gr.total} cuadros).`, 'mal');
+    return;
+  }
+  const nombres = [...new Set(gr.bs.flatMap(Object.keys))];
+  gestos[g.id] = { bs: r4(promedio(gr.bs, nombres)), medidas: r4(promedio(gr.med, MEDIDAS)), cuadros: gr.bs.length };
+  if (paso < GESTOS.length - 1) { paso++; pintarGesto(); aviso('g-aviso', `✓ ${g.nombre} listo. Ahora: ${GESTOS[paso].nombre}`, 'ok'); }
+  else resumen();
+}
+
+function resumen() {
+  $('r-tabla').innerHTML = GESTOS.map(g => {
+    const x = gestos[g.id], k = PRINCIPAL[g.id];
+    const v = k ? (k.reduce((s, n) => s + (x.bs[n] || 0), 0) / k.length).toFixed(2) + ' (' + k[0] + ')' : '—';
+    return `<tr><td>${g.emoji} ${g.nombre}</td><td>${x.cuadros}</td><td>${v}</td></tr>`;
+  }).join('');
+  aviso('r-aviso', '');
+  apagarCamara();                                   // la cámara se apaga en cuanto no hace falta
+  mostrar('p-resumen');
+}
+
+// Exactamente lo que acepta POST /api/aula/calibracion
+function datosPersona() {
+  const tri = v => v === 'si' ? true : v === 'no' ? false : null;
+  return { consentimiento: true, alias: $('alias').value.trim(), edad: $('edad').value, lentes: tri($('lentes').value), barba: tri($('barba').value),
+    gestos: Object.fromEntries(GESTOS.map(g => [g.id, gestos[g.id]])) };
+}
+
+async function guardar() {
+  $('b-guardar').disabled = true;
+  try {
+    const datos = datosPersona();
+    const antes = (await BD.todas()).length;
+    await BD.agregar({ fecha: fechaLocal(), datos });
+    const etiqueta = datos.alias || `Persona ${antes + 1}`;
+    $('f-texto').textContent = `Se guardaron en este teléfono los números de ${etiqueta}. Hay ${antes + 1} persona(s) guardada(s). ` +
+      'Si después quieres que se borren, pídelo a quien organiza la calibración.';
+    await pintarLista();
+    mostrar('p-fin');
+  } catch (e) {
+    aviso('r-aviso', 'No se pudo guardar en el teléfono: ' + (e && e.message || e), 'mal');
+  } finally { $('b-guardar').disabled = false; }
+}
+
+function limpiarFormulario() {
+  gestos = {}; paso = 0;
+  $('alias').value = ''; ['edad', 'lentes', 'barba'].forEach(i => { $(i).value = ''; });
+  $('acepto').checked = false; $('b-empezar').disabled = true;
+  apagarCamara();
+}
+function siguientePersona() { limpiarFormulario(); mostrar('p-consentimiento'); }
+
+// ── Lista, exportar y borrar ──
+const dos = n => String(n).padStart(2, '0');
+function fechaLocal(d = new Date()) {
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}T${dos(d.getHours())}:${dos(d.getMinutes())}:${dos(d.getSeconds())}`;
+}
+
+async function pintarLista() {
+  const personas = await BD.todas().catch(() => []);
+  $('b-guardadas').textContent = `${personas.length} guardada${personas.length === 1 ? '' : 's'}`;
+  $('b-exportar').disabled = !personas.length;
+  const cont = $('lista'); cont.innerHTML = '';
+  if (!personas.length) { cont.innerHTML = '<div class="vacio">Todavía no hay personas guardadas en este teléfono.</div>'; return; }
+  personas.forEach((p, i) => {
+    const d = p.datos, fila = document.createElement('div'); fila.className = 'persona';
+    const s = document.createElement('span'), b = document.createElement('b');
+    b.textContent = d.alias || `Persona ${i + 1}`;
+    const extra = [d.edad, d.lentes === true ? 'lentes' : null, d.barba === true ? 'barba' : null].filter(Boolean).join(' · ');
+    s.append(b, document.createTextNode(`${p.fecha.replace('T', ' ').slice(0, 16)}${extra ? ' · ' + extra : ''}`));
+    const borrar = document.createElement('button'); borrar.className = 'peligro'; borrar.textContent = 'Borrar';
+    borrar.onclick = async () => {
+      if (!confirm(`¿Borrar los datos de "${b.textContent}" de este teléfono?`)) return;
+      await BD.borrar(p.id); pintarLista();
+    };
+    fila.append(s, borrar); cont.appendChild(fila);
+  });
+}
+
+async function exportar() {
+  const personas = await BD.todas();
+  if (!personas.length) return;
+  const fecha = fechaLocal().slice(0, 10);
+  const nombre = `calibracion_${fecha}_${dos(personas.length)}-personas.json`;
+  const contenido = JSON.stringify({ formato: 'aulavision-calibracion', version: 1, exportado: fechaLocal(),
+    personas: personas.map(p => p.datos) });
+  aviso('e-aviso', '');
+  // 1) Menú de compartir con el .json (Safari de iPhone). 2) Chrome de Android no comparte .json: se manda el
+  //    mismo contenido como .json.txt (AulaVision lo importa igual). 3) Sin menú de compartir: se descarga.
+  const intentos = [new File([contenido], nombre, { type: 'application/json' }), new File([contenido], nombre + '.txt', { type: 'text/plain' })];
+  for (const archivo of intentos) {
+    if (!(navigator.canShare && navigator.canShare({ files: [archivo] }))) continue;
+    try {
+      await navigator.share({ files: [archivo], title: nombre, text: `Calibración AulaVision: ${personas.length} persona(s), solo números.` });
+      aviso('e-aviso', `✓ Compartido: ${archivo.name}`, 'ok'); ofrecerBorrar(); return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') { aviso('e-aviso', 'Se canceló el envío.', 'info'); return; }
+    }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: 'application/json' })); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  aviso('e-aviso', `✓ Se descargó ${nombre}. Mándalo por WhatsApp desde la carpeta de Descargas.`, 'ok');
+  ofrecerBorrar();
+}
+function ofrecerBorrar() { $('e-borrar').classList.remove('oculto'); $('e-borrar').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+$('acepto').addEventListener('change', () => { $('b-empezar').disabled = !$('acepto').checked; });
+$('b-empezar').addEventListener('click', async () => { mostrar('p-gestos'); pintarGesto(); await abrirCamara(); });
+$('camara').addEventListener('change', abrirCamara);
+$('b-grabar').addEventListener('click', grabarGesto);
+$('b-atras').addEventListener('click', () => { if (paso > 0) { paso--; pintarGesto(); } });
+$('b-sig').addEventListener('click', () => { if (paso < GESTOS.length - 1) { paso++; pintarGesto(); } else resumen(); });
+$('b-cancelar').addEventListener('click', siguientePersona);
+$('b-repetir').addEventListener('click', () => { paso = 0; mostrar('p-gestos'); pintarGesto(); abrirCamara(); });
+$('b-guardar').addEventListener('click', guardar);
+$('b-siguiente').addEventListener('click', siguientePersona);
+$('b-guardadas').addEventListener('click', () => $('p-guardadas').scrollIntoView({ behavior: 'smooth' }));
+$('b-exportar').addEventListener('click', exportar);
+$('b-conservar').addEventListener('click', () => $('e-borrar').classList.add('oculto'));
+$('b-borrar-todo').addEventListener('click', async () => {
+  if (!confirm('¿Borrar de este teléfono a todas las personas guardadas? Hazlo solo si el archivo ya llegó.')) return;
+  await BD.vaciar(); $('e-borrar').classList.add('oculto'); aviso('e-aviso', 'Se borraron los datos de este teléfono.', 'ok'); pintarLista();
+});
+window.__calibrar = { gestos: () => gestos, paso: () => paso, ultimo: () => ultimo, bd: BD };   // pruebas
+pintarLista();
+iniciarIA().catch(e => { $('motor').textContent = 'No cargó la IA: ' + e.message + ' (abre la página una vez con internet)'; });
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>
